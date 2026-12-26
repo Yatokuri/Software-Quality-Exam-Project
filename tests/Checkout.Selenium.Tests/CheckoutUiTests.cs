@@ -6,6 +6,7 @@ using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
 using OpenQA.Selenium.Support.UI;
 using Xunit;
+using WireMock.Server;
 
 namespace Checkout.Selenium.Tests;
 
@@ -67,6 +68,64 @@ public class CheckoutUiTests
         });
     }
 
+    [Theory]
+    [InlineData("insufficient-stock", "Insufficient stock.", 0)]
+    [InlineData("payment-declined", "Payment was declined.", 1)]
+    [InlineData("inventory-timeout", "An external service timed out.", 0)]
+    public void Checkout_WithExternalApiFailure_DisplaysError(
+        string scenario,
+        string expectedErrorMessage,
+        int expectedPaymentRequests)
+    {
+        // Arrange
+        using var environment = new CheckoutUiMockEnvironment();
+
+        ConfigureFailureScenario(environment, scenario);
+
+        RunWithBrowser((driver, checkoutPage) =>
+        {
+            var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+
+            wait.IgnoreExceptionTypes(typeof(StaleElementReferenceException));
+
+            // Act
+            checkoutPage.Open();
+            checkoutPage.SelectProduct(1001);
+            checkoutPage.SetQuantity(2);
+            checkoutPage.EnterDiscount("");
+
+            checkoutPage.SubmitCheckout();
+
+            if (scenario == "inventory-timeout")
+            {
+                wait.Until(_ => !checkoutPage.IsCheckoutButtonEnabled);
+
+                Assert.False(checkoutPage.IsCheckoutButtonEnabled);
+            }
+
+            // Wait for the checkout result.
+            wait.Until(_ =>
+                checkoutPage.IsErrorVisible &&
+                checkoutPage.ErrorMessage.Contains(expectedErrorMessage) &&
+                checkoutPage.IsCheckoutButtonEnabled);
+
+            // Assert
+            Assert.True(checkoutPage.IsErrorVisible);
+
+            Assert.Contains(expectedErrorMessage, checkoutPage.ErrorMessage);
+
+            Assert.False(checkoutPage.IsSuccessVisible);
+
+            Assert.False(checkoutPage.IsTransactionIdVisible);
+
+            Assert.True(checkoutPage.IsCheckoutButtonEnabled);
+
+            AssertSingleRequest(environment.InventoryServer);
+
+            Assert.Equal(expectedPaymentRequests, environment.PaymentServer.LogEntries.Count());
+        });
+    }
+
     private static void RunWithBrowser(Action<IWebDriver, CheckoutPage> testAction)
     {
         var demoMode = Environment.GetEnvironmentVariable("CHECKOUT_UI_DEMO") == "1";
@@ -96,5 +155,42 @@ public class CheckoutUiTests
         var wholeAmount = string.Join(@"[.,\s]?", parts[0].Split(',').Select(Regex.Escape));
 
         return new Regex($@"(?<!\d){wholeAmount}[.,]{parts[1]}(?!\d)");
+    }
+
+    private static void ConfigureFailureScenario(CheckoutUiMockEnvironment environment, string scenario)
+    {
+        switch (scenario)
+        {
+            case "insufficient-stock":
+                MockScenarios.ConfigureInventorySuccess(environment.InventoryServer, availableQuantity: 1);
+                MockScenarios.ConfigurePaymentSuccess(environment.PaymentServer, expectedAmount: 998.00m);
+                break;
+
+            case "payment-declined":
+                MockScenarios.ConfigureInventorySuccess(environment.InventoryServer);
+                MockScenarios.ConfigurePaymentDeclined(environment.PaymentServer, expectedAmount: 998.00m);
+                break;
+
+            case "inventory-timeout":
+                MockScenarios.ConfigureInventoryResponse(
+                    environment.InventoryServer,
+                    statusCode: 200,
+                    responseBody:
+                        """{"productId":1001,"availableQuantity":10}""",
+                    delayMilliseconds: 5000);
+
+                MockScenarios.ConfigurePaymentSuccess(environment.PaymentServer, expectedAmount: 998.00m);
+                break;
+
+            default:
+                throw new ArgumentException($"Unknown mock scenario: {scenario}", nameof(scenario));
+        }
+    }
+
+    private static void AssertSingleRequest(WireMockServer server)
+    {
+        var requestReceived = SpinWait.SpinUntil(() => server.LogEntries.Any(), TimeSpan.FromSeconds(5));
+        Assert.True(requestReceived, "Expected an HTTP request to be recorded by WireMock.");
+        Assert.Single(server.LogEntries);
     }
 }
