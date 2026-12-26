@@ -1,4 +1,5 @@
-﻿using Checkout.MockApis.Scenarios;
+﻿using Checkout.MockApis.Diagnostics;
+using Checkout.MockApis.Scenarios;
 using Checkout.MockApis.Servers;
 
 using var inventory = new InventoryMockServer();
@@ -28,8 +29,14 @@ while (true)
 
     Console.WriteLine();
     Console.WriteLine($"Current scenario: {currentScenario}");
-    Console.WriteLine();
 
+    Console.WriteLine(
+        $"Inventory requests: {inventory.GetTotalRequestCount()}");
+
+    Console.WriteLine(
+        $"Payment requests: {payment.GetTotalRequestCount()}");
+
+    Console.WriteLine();
     Console.WriteLine("Select a scenario:");
     Console.WriteLine();
 
@@ -39,16 +46,47 @@ while (true)
     }
 
     Console.WriteLine();
+    Console.WriteLine("L. View request logs");
+    Console.WriteLine("R. Reset current scenario");
     Console.WriteLine("0. Exit");
     Console.WriteLine();
 
     Console.Write("Selection: ");
 
-    var input = Console.ReadLine();
+    var input = Console.ReadLine()?.Trim();
 
     if (input is null || input == "0")
     {
         break;
+    }
+
+    if (input.Equals(
+        "L",
+        StringComparison.OrdinalIgnoreCase))
+    {
+        Console.Clear();
+
+        RequestLogger.Print(
+            "Inventory API",
+            inventory.Server);
+
+        RequestLogger.Print(
+            "Payment API",
+            payment.Server);
+
+        Console.WriteLine();
+        Console.WriteLine("Press Enter to return.");
+        Console.ReadLine();
+
+        continue;
+    }
+
+    if (input.Equals(
+        "R",
+        StringComparison.OrdinalIgnoreCase))
+    {
+        configurator.Configure(currentScenario);
+        continue;
     }
 
     if (int.TryParse(input, out int selection) &&

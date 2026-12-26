@@ -77,6 +77,20 @@ public class InventoryMockServer(int port = 9091) : IDisposable
         );
     }
 
+    public int GetRequestCount(int productId)
+    {
+        return Server.FindLogEntries(
+            Request.Create()
+                .WithPath($"/api/inventory/{productId}")
+                .UsingGet()
+        ).Count();
+    }
+
+    public int GetTotalRequestCount()
+    {
+        return Server.LogEntries.Count();
+    }
+
     public void Reset()
     {
         Server.Reset();

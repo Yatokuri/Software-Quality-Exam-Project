@@ -10,5 +10,6 @@ public enum MockScenario
     InventoryTimeout,
     PaymentTimeout,
     InvalidInventoryResponse,
-    InvalidPaymentResponse
+    InvalidPaymentResponse,
+    StrictPaymentMatching
 }

@@ -73,6 +73,12 @@ public class ScenarioConfigurator(InventoryMockServer inventory, PaymentMockServ
                 _payment.ConfigureInvalidResponse();
                 break;
 
+            case MockScenario.StrictPaymentMatching:
+                _payment.ConfigureApprovedForAmount(
+                    898.20m,
+                    "DKK");
+                break;
+
             default:
                 _payment.ConfigureApproved();
                 break;
