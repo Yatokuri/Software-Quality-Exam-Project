@@ -15,18 +15,34 @@ public class CheckoutUiTests
     public static TheoryData<int, string, decimal, decimal>
         SuccessfulCheckoutCases => new()
     {
-        { 1001, "SAVE10", 499.00m, 898.20m },
         { 1002, "", 799.00m, 1598.00m },
         { 1001, "save10", 499.00m, 898.20m }
     };
 
+    [Fact]
+    [Trait("Category", "BrowserComparison")]
+    public Task Checkout_WithSave10_DisplaysSuccessfulOrder()
+    {
+        return VerifySuccessfulCheckoutAsync(1001, "SAVE10", 499.00m, 898.20m);
+    }
+
     [Theory]
     [MemberData(nameof(SuccessfulCheckoutCases))]
-    public async Task Checkout_WithValidInput_DisplaysSuccessfulOrder(
+    public Task Checkout_WithValidInput_DisplaysSuccessfulOrder(
         int productId,
         string discountCode,
         decimal expectedUnitPrice,
         decimal expectedTotal)
+    {
+        return VerifySuccessfulCheckoutAsync(productId, discountCode, expectedUnitPrice, expectedTotal);
+    }
+
+    private static async Task VerifySuccessfulCheckoutAsync(
+        int productId,
+        string discountCode,
+        decimal expectedUnitPrice,
+        decimal expectedTotal,
+        [CallerMemberName] string testName = "")
     {
         // Arrange
         using var environment = new CheckoutUiMockEnvironment();
@@ -63,7 +79,7 @@ public class CheckoutUiTests
 
             Assert.Single(environment.InventoryServer.LogEntries);
             Assert.Single(environment.PaymentServer.LogEntries);
-        });
+        }, testName);
     }
 
     [Fact]
@@ -133,15 +149,25 @@ public class CheckoutUiTests
     }
 
     [Theory]
+    [Trait("Category", "BrowserComparison")]
     [InlineData("insufficient-stock", "Insufficient stock.", 0)]
     [InlineData("payment-declined", "Payment was declined.", 1)]
-    [InlineData("inventory-http-error", "An external service is unavailable.", 0)]
     [InlineData("inventory-timeout", "An external service timed out.", 0)]
+    public Task Checkout_WithExternalApiFailure_DisplaysError(
+        string scenario, string expectedErrorMessage, int expectedPaymentRequests)
+    {
+        return VerifyExternalApiFailureAsync(scenario, expectedErrorMessage, expectedPaymentRequests);
+    }
+
+    [Theory]
+    [InlineData("inventory-http-error", "An external service is unavailable.", 0)]
     [InlineData("invalid-payment-response", "An external service returned an invalid response.", 1)]
-    public async Task Checkout_WithExternalApiFailure_DisplaysError(
-        string scenario,
-        string expectedErrorMessage,
-        int expectedPaymentRequests)
+    public Task Checkout_WithOtherExternalApiFailure_DisplaysError(string scenario, string expectedErrorMessage, int expectedPaymentRequests)
+    {
+        return VerifyExternalApiFailureAsync(scenario, expectedErrorMessage, expectedPaymentRequests);
+    }
+
+    private static async Task VerifyExternalApiFailureAsync(string scenario, string expectedErrorMessage, int expectedPaymentRequests, [CallerMemberName] string testName = "")
     {
         // Arrange
         using var environment = new CheckoutUiMockEnvironment();
@@ -177,7 +203,7 @@ public class CheckoutUiTests
             await AssertSingleRequestAsync(environment.InventoryServer);
 
             Assert.Equal(expectedPaymentRequests, environment.PaymentServer.LogEntries.Count());
-        });
+        }, testName);
     }
 
 
@@ -189,10 +215,13 @@ public class CheckoutUiTests
 
         var traceEnabled = Environment.GetEnvironmentVariable("CHECKOUT_UI_TRACE") == "1";
 
+        
+
         await using var browser = await playwright.Chromium.LaunchAsync(new()
         {
             Headless = !demoMode,
-            SlowMo = demoMode ? 700 : 0
+            SlowMo = demoMode ? 700 : 0,
+            Channel = Environment.GetEnvironmentVariable("CHECKOUT_PLAYWRIGHT_CHANNEL")
         });
 
         await using var context = await browser.NewContextAsync();

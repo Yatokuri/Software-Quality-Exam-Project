@@ -13,6 +13,7 @@ namespace Checkout.Selenium.Tests;
 public class CheckoutUiTests
 {
     [Fact]
+    [Trait("Category", "BrowserComparison")]
     public void Checkout_WithValidInput_DisplaysSuccessfulOrder()
     {
         // Arrange
@@ -69,6 +70,7 @@ public class CheckoutUiTests
     }
 
     [Theory]
+    [Trait("Category", "BrowserComparison")]
     [InlineData("insufficient-stock", "Insufficient stock.", 0)]
     [InlineData("payment-declined", "Payment was declined.", 1)]
     [InlineData("inventory-timeout", "An external service timed out.", 0)]
