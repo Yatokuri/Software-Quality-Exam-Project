@@ -44,4 +44,26 @@ public static class MockScenarios
                     transactionId
                 }));
     }
+
+    public static void ConfigurePaymentDeclined(WireMockServer server, decimal expectedAmount)
+    {
+        var expectedBody = JsonSerializer.Serialize(new
+        {
+            amount = expectedAmount,
+            currency = "DKK"
+        });
+
+        server
+            .Given(Request.Create()
+                .WithPath("/api/payments")
+                .UsingPost()
+                .WithBody(new JsonMatcher(expectedBody)))
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithBodyAsJson(new
+                {
+                    approved = false,
+                    transactionId = (string?)null
+                }));
+    }
 }

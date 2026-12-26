@@ -2,7 +2,6 @@ using System.Net;
 using System.Net.Http.Json;
 using Checkout.Api.Models;
 using Checkout.Api.Tests.Infrastructure;
-using Xunit;
 
 namespace Checkout.Api.Tests;
 
