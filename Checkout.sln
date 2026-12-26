@@ -11,6 +11,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "mocks", "mocks", "{538F2A43
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Checkout.MockApis", "mocks\Checkout.MockApis\Checkout.MockApis.csproj", "{9EE0D365-8D64-4144-811D-5840C53C5FA3}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Checkout.Api.Tests", "tests\Checkout.Api.Tests\Checkout.Api.Tests.csproj", "{A54F61D5-4BEA-4CD6-8E57-C50D6B27B7FF}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -45,6 +49,18 @@ Global
 		{9EE0D365-8D64-4144-811D-5840C53C5FA3}.Release|x64.Build.0 = Release|Any CPU
 		{9EE0D365-8D64-4144-811D-5840C53C5FA3}.Release|x86.ActiveCfg = Release|Any CPU
 		{9EE0D365-8D64-4144-811D-5840C53C5FA3}.Release|x86.Build.0 = Release|Any CPU
+		{A54F61D5-4BEA-4CD6-8E57-C50D6B27B7FF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A54F61D5-4BEA-4CD6-8E57-C50D6B27B7FF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A54F61D5-4BEA-4CD6-8E57-C50D6B27B7FF}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{A54F61D5-4BEA-4CD6-8E57-C50D6B27B7FF}.Debug|x64.Build.0 = Debug|Any CPU
+		{A54F61D5-4BEA-4CD6-8E57-C50D6B27B7FF}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{A54F61D5-4BEA-4CD6-8E57-C50D6B27B7FF}.Debug|x86.Build.0 = Debug|Any CPU
+		{A54F61D5-4BEA-4CD6-8E57-C50D6B27B7FF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A54F61D5-4BEA-4CD6-8E57-C50D6B27B7FF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A54F61D5-4BEA-4CD6-8E57-C50D6B27B7FF}.Release|x64.ActiveCfg = Release|Any CPU
+		{A54F61D5-4BEA-4CD6-8E57-C50D6B27B7FF}.Release|x64.Build.0 = Release|Any CPU
+		{A54F61D5-4BEA-4CD6-8E57-C50D6B27B7FF}.Release|x86.ActiveCfg = Release|Any CPU
+		{A54F61D5-4BEA-4CD6-8E57-C50D6B27B7FF}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -52,5 +68,6 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{237951B1-4C42-41C7-908A-CA815D4F590C} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{9EE0D365-8D64-4144-811D-5840C53C5FA3} = {538F2A43-6114-6D32-FD9B-C27BFA77DD39}
+		{A54F61D5-4BEA-4CD6-8E57-C50D6B27B7FF} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal
