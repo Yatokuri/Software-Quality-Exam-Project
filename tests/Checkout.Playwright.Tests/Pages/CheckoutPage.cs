@@ -14,6 +14,10 @@ public class CheckoutPage(IPage page)
 
     public ILocator CheckoutButton => _page.GetByTestId("checkout-button");
 
+    public ILocator UnitPrice => _page.GetByTestId("unit-price");
+
+    public ILocator DiscountAmount => _page.GetByTestId("discount-amount");
+
     public ILocator EstimatedTotal => _page.GetByTestId("estimated-total");
 
     public ILocator FinalTotal => _page.GetByTestId("final-total");
@@ -37,6 +41,11 @@ public class CheckoutPage(IPage page)
     public async Task SetQuantityAsync(int quantity)
     {
         await QuantityInput.FillAsync(quantity.ToString());
+    }
+
+    public async Task SetQuantityAsync(string quantity)
+    {
+        await QuantityInput.FillAsync(quantity);
     }
 
     public async Task EnterDiscountAsync(string discountCode)

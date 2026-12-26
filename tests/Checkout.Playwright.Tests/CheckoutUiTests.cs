@@ -1,55 +1,264 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
+using System.Diagnostics;
+using WireMock.Server;
 using Checkout.Playwright.Tests.Pages;
 using Checkout.TestSupport;
+using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
 
 namespace Checkout.Playwright.Tests;
 
 public class CheckoutUiTests
 {
-    [Fact]
-    public async Task Checkout_WithSave10_DisplaysSuccessfulOrder()
+    public static TheoryData<int, string, decimal, decimal>
+        SuccessfulCheckoutCases => new()
+    {
+        { 1001, "SAVE10", 499.00m, 898.20m },
+        { 1002, "", 799.00m, 1598.00m },
+        { 1001, "save10", 499.00m, 898.20m }
+    };
+
+    [Theory]
+    [MemberData(nameof(SuccessfulCheckoutCases))]
+    public async Task Checkout_WithValidInput_DisplaysSuccessfulOrder(
+        int productId,
+        string discountCode,
+        decimal expectedUnitPrice,
+        decimal expectedTotal)
     {
         // Arrange
         using var environment = new CheckoutUiMockEnvironment();
 
-        MockScenarios.ConfigureInventorySuccess(environment.InventoryServer);
+        MockScenarios.ConfigureInventorySuccess(environment.InventoryServer, productId: productId);
 
-        MockScenarios.ConfigurePaymentSuccess(environment.PaymentServer, expectedAmount: 898.20m);
+        MockScenarios.ConfigurePaymentSuccess(environment.PaymentServer, expectedAmount: expectedTotal);
 
+        await RunWithBrowserAsync(async (page, checkoutPage) =>
+        {
+            // Act
+            await checkoutPage.OpenAsync();
+            await checkoutPage.SelectProductAsync(productId);
+            await checkoutPage.SetQuantityAsync(2);
+            await checkoutPage.EnterDiscountAsync(discountCode);
+
+            // Assert the price before checkout.
+            await Expect(checkoutPage.UnitPrice).ToContainTextAsync(MoneyPattern(expectedUnitPrice));
+
+            await Expect(checkoutPage.EstimatedTotal).ToContainTextAsync(MoneyPattern(expectedTotal));
+
+            await checkoutPage.SubmitCheckoutAsync();
+
+            // Assert the successful checkout.
+            await Expect(checkoutPage.SuccessMessage).ToBeVisibleAsync();
+
+            await Expect(checkoutPage.SuccessMessage).ToContainTextAsync("Order successfully placed!");
+
+            await Expect(checkoutPage.FinalTotal).ToContainTextAsync(MoneyPattern(expectedTotal));
+
+            await Expect(checkoutPage.TransactionId).ToContainTextAsync("TX-12345");
+
+            await Expect(checkoutPage.ErrorMessage).ToBeHiddenAsync();
+
+            Assert.Single(environment.InventoryServer.LogEntries);
+            Assert.Single(environment.PaymentServer.LogEntries);
+        });
+    }
+
+    [Fact]
+    public async Task Checkout_WithUnknownDiscountCode_AppliesNoDiscount()
+    {
+        // Arrange
+        using var environment = new CheckoutUiMockEnvironment();
+
+        await RunWithBrowserAsync(async (page, checkoutPage) =>
+        {
+            // Act
+            await checkoutPage.OpenAsync();
+            await checkoutPage.SelectProductAsync(1001);
+            await checkoutPage.SetQuantityAsync(2);
+            await checkoutPage.EnterDiscountAsync("INVALID");
+
+            // Assert
+            await Expect(checkoutPage.DiscountAmount).ToContainTextAsync(MoneyPattern(0.00m));
+
+            await Expect(checkoutPage.EstimatedTotal).ToContainTextAsync(MoneyPattern(998.00m));
+
+            Assert.Empty(environment.InventoryServer.LogEntries);
+            Assert.Empty(environment.PaymentServer.LogEntries);
+        });
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("11")]
+    [InlineData("2.5")]
+    [InlineData("")]
+    public async Task Checkout_WithInvalidQuantity_DisplaysValidationError(string quantity)
+    {
+        // Arrange
+        using var environment = new CheckoutUiMockEnvironment();
+
+        await RunWithBrowserAsync(async (page, checkoutPage) =>
+        {
+            var checkoutRequests = 0;
+
+            page.Request += (_, request) =>
+            {
+                if (request.Method == "POST" && new Uri(request.Url).AbsolutePath == "/api/checkout")
+                {
+                    Interlocked.Increment(ref checkoutRequests);
+                }
+            };
+
+            // Act
+            await checkoutPage.OpenAsync();
+            await checkoutPage.SelectProductAsync(1001);
+            await checkoutPage.SetQuantityAsync(quantity);
+            await checkoutPage.SubmitCheckoutAsync();
+
+            // Assert
+            await Expect(checkoutPage.ErrorMessage).ToBeVisibleAsync();
+
+            await Expect(checkoutPage.ErrorMessage).ToContainTextAsync("Quantity must be between 1 and 10");
+
+            await Expect(checkoutPage.SuccessMessage).ToBeHiddenAsync();
+
+            Assert.Equal(0, Volatile.Read(ref checkoutRequests));
+
+            Assert.Empty(environment.InventoryServer.LogEntries);
+            Assert.Empty(environment.PaymentServer.LogEntries);
+        });
+    }
+
+    [Theory]
+    [InlineData("insufficient-stock", "Insufficient stock.", 0)]
+    [InlineData("payment-declined", "Payment was declined.", 1)]
+    [InlineData("inventory-http-error", "An external service is unavailable.", 0)]
+    [InlineData("inventory-timeout", "An external service timed out.", 0)]
+    [InlineData("invalid-payment-response", "An external service returned an invalid response.", 1)]
+    public async Task Checkout_WithExternalApiFailure_DisplaysError(
+        string scenario,
+        string expectedErrorMessage,
+        int expectedPaymentRequests)
+    {
+        // Arrange
+        using var environment = new CheckoutUiMockEnvironment();
+
+        ConfigureFailureScenario(environment, scenario);
+
+        await RunWithBrowserAsync(async (page, checkoutPage) =>
+        {
+            // Act
+            await checkoutPage.OpenAsync();
+            await checkoutPage.SelectProductAsync(1001);
+            await checkoutPage.SetQuantityAsync(2);
+            await checkoutPage.EnterDiscountAsync("");
+
+            await checkoutPage.SubmitCheckoutAsync();
+
+            if (scenario == "inventory-timeout")
+            {
+                await Expect(checkoutPage.CheckoutButton).ToBeDisabledAsync();
+            }
+
+            // Assert
+            await Expect(checkoutPage.ErrorMessage).ToBeVisibleAsync();
+
+            await Expect(checkoutPage.ErrorMessage).ToContainTextAsync(expectedErrorMessage);
+
+            await Expect(checkoutPage.SuccessMessage).ToBeHiddenAsync();
+
+            await Expect(checkoutPage.TransactionId).ToBeHiddenAsync();
+
+            await Expect(checkoutPage.CheckoutButton).ToBeEnabledAsync();
+
+            await AssertSingleRequestAsync(environment.InventoryServer);
+
+            Assert.Equal(expectedPaymentRequests, environment.PaymentServer.LogEntries.Count());
+        });
+    }
+
+
+    private static async Task RunWithBrowserAsync(Func<IPage, CheckoutPage, Task> testAction)
+    {
         using var playwright = await Microsoft.Playwright.Playwright.CreateAsync();
 
-        await using var browser =
-            await playwright.Chromium.LaunchAsync(new()
+        var demoMode = Environment.GetEnvironmentVariable("CHECKOUT_UI_DEMO") == "1";
+
+        await using var browser = await playwright.Chromium.LaunchAsync(new()
             {
-                Headless = false
+                Headless = !demoMode,
+                SlowMo = demoMode ? 700 : 0
             });
 
         var page = await browser.NewPageAsync();
 
         var checkoutPage = new CheckoutPage(page);
 
-        // Act
-        await checkoutPage.OpenAsync();
-        await checkoutPage.SelectProductAsync(1001);
-        await checkoutPage.SetQuantityAsync(2);
-        await checkoutPage.EnterDiscountAsync("SAVE10");
+        await testAction(page, checkoutPage);
+    }
 
-        // Verify the estimated price before submitting.
-        await Expect(checkoutPage.EstimatedTotal).ToContainTextAsync(new Regex(@"898[.,]20"));
+    private static void ConfigureFailureScenario(CheckoutUiMockEnvironment environment, string scenario)
+    {
+        switch (scenario)
+        {
+            case "insufficient-stock":
+                MockScenarios.ConfigureInventorySuccess(environment.InventoryServer, availableQuantity: 1);
+                MockScenarios.ConfigurePaymentSuccess(environment.PaymentServer, expectedAmount: 998.00m);
+                break;
 
-        await checkoutPage.SubmitCheckoutAsync();
+            case "payment-declined":
+                MockScenarios.ConfigureInventorySuccess(environment.InventoryServer);
+                MockScenarios.ConfigurePaymentDeclined(environment.PaymentServer, expectedAmount: 998.00m);
+                break;
 
-        // Assert
-        await Expect(checkoutPage.SuccessMessage).ToBeVisibleAsync();
+            case "inventory-http-error":
+                MockScenarios.ConfigureInventoryResponse(environment.InventoryServer, statusCode: 500, responseBody: "{}");
+                MockScenarios.ConfigurePaymentSuccess(environment.PaymentServer, expectedAmount: 998.00m);
+                break;
 
-        await Expect(checkoutPage.SuccessMessage).ToContainTextAsync("Order successfully placed!");
+            case "inventory-timeout":
+                MockScenarios.ConfigureInventoryResponse(
+                    environment.InventoryServer,
+                    statusCode: 200,
+                    responseBody: """{"productId":1001,"availableQuantity":10}""",
+                    delayMilliseconds: 5000);
 
-        await Expect(checkoutPage.FinalTotal).ToContainTextAsync(new Regex(@"898[.,]20"));
+                MockScenarios.ConfigurePaymentSuccess(environment.PaymentServer, expectedAmount: 998.00m);
+                break;
 
-        await Expect(checkoutPage.TransactionId).ToContainTextAsync("TX-12345");
+            case "invalid-payment-response":
+                MockScenarios.ConfigureInventorySuccess(environment.InventoryServer);
+                MockScenarios.ConfigurePaymentResponse(environment.PaymentServer, expectedAmount: 998.00m, statusCode: 200, responseBody: "{ invalid json }");
+                break;
 
-        Assert.Single(environment.InventoryServer.LogEntries);
-        Assert.Single(environment.PaymentServer.LogEntries);
+            default:
+                throw new ArgumentException($"Unknown mock scenario: {scenario}", nameof(scenario));
+        }
+    }
+
+    private static Regex MoneyPattern(decimal amount)
+    {
+        var formatted = amount.ToString("N2", CultureInfo.InvariantCulture);
+
+        var parts = formatted.Split('.');
+
+        var wholeAmount = string.Join(@"[.,\s]?", parts[0].Split(',').Select(Regex.Escape));
+
+        return new Regex($@"(?<!\d){wholeAmount}[.,]{parts[1]}(?!\d)");
+    }
+
+    private static async Task AssertSingleRequestAsync(WireMockServer server)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        var timeout = TimeSpan.FromSeconds(5);
+
+        while (!server.LogEntries.Any() && stopwatch.Elapsed < timeout)
+        {
+            await Task.Delay(50);
+        }
+
+        Assert.Single(server.LogEntries);
     }
 }
