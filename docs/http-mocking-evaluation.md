@@ -46,3 +46,33 @@ The experiments use a small demonstration application with simulated external se
 The Postman experiments are limited to collection-based mock servers.
 
 The experiments have been performed manually. Automated regression testing will be implemented in a later stage.
+
+## Application Integration
+
+The Checkout application uses dependency injection and typed HTTP clients with configurable base URLs for its external Inventory and Payment APIs.
+
+ASP.NET Core environment variables were used to switch between locally hosted WireMock.Net servers and Postman-hosted mock servers without modifying the application source code.
+
+The following scenarios were tested through the React user interface:
+
+- Successful checkout with a discount.
+- Successful checkout without a discount.
+- Successful checkout at the maximum allowed quantity.
+- Rejection of an invalid quantity.
+- Rejection of a checkout due to insufficient inventory.
+
+The Postman call log was inspected to verify outgoing HTTP requests, including payment amounts and whether the Payment API was contacted.
+
+Separate Postman collections were used to provide deterministic responses without requiring Postman-specific HTTP headers in the application.
+
+This demonstrates how design for testability and externalized configuration allow external dependencies to be substituted without changing application business logic.
+
+## Implications for Automated Testing
+
+Both WireMock.Net and Postman can be used to simulate external HTTP dependencies during UI-driven testing.
+
+However, WireMock.Net provides direct programmatic control over mock configuration, request verification and server state. This makes it a suitable candidate for integration into an automated xUnit and Selenium test suite.
+
+Postman provides an accessible declarative approach, but our collection-based implementation requires additional configuration to switch between deterministic application-level scenarios.
+
+An important limitation of both approaches is that testing against mocked external services does not verify compatibility with the actual external service implementations.
