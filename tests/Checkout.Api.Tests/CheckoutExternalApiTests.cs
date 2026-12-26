@@ -4,6 +4,7 @@ using System.Diagnostics;
 using WireMock.Server;
 using Checkout.Api.Models;
 using Checkout.Api.Tests.Infrastructure;
+using Checkout.TestSupport;
 
 namespace Checkout.Api.Tests;
 

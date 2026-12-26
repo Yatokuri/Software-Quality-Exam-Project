@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Checkout.Api\Checkout.Api.csproj" />
+    <ProjectReference Include="..\Checkout.TestSupport\Checkout.TestSupport.csproj" />
   </ItemGroup>
 
 </Project>
