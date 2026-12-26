@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using WireMock.Server;
 using Checkout.Playwright.Tests.Pages;
 using Checkout.TestSupport;
@@ -180,23 +181,73 @@ public class CheckoutUiTests
     }
 
 
-    private static async Task RunWithBrowserAsync(Func<IPage, CheckoutPage, Task> testAction)
+    private static async Task RunWithBrowserAsync(Func<IPage, CheckoutPage, Task> testAction, [CallerMemberName] string testName = "")
     {
         using var playwright = await Microsoft.Playwright.Playwright.CreateAsync();
 
         var demoMode = Environment.GetEnvironmentVariable("CHECKOUT_UI_DEMO") == "1";
 
+        var traceEnabled = Environment.GetEnvironmentVariable("CHECKOUT_UI_TRACE") == "1";
+
         await using var browser = await playwright.Chromium.LaunchAsync(new()
+        {
+            Headless = !demoMode,
+            SlowMo = demoMode ? 700 : 0
+        });
+
+        await using var context = await browser.NewContextAsync();
+
+        string? tracePath = null;
+
+        if (traceEnabled)
+        {
+            var traceDirectory = Path.Combine(AppContext.BaseDirectory, "TestResults", "Playwright");
+
+            Directory.CreateDirectory(traceDirectory);
+
+            tracePath = Path.Combine(traceDirectory, $"{testName}-{Guid.NewGuid():N}.zip");
+
+            await context.Tracing.StartAsync(new()
             {
-                Headless = !demoMode,
-                SlowMo = demoMode ? 700 : 0
+                Screenshots = true,
+                Snapshots = true
             });
+        }
 
-        var page = await browser.NewPageAsync();
+        Exception? testException = null;
 
-        var checkoutPage = new CheckoutPage(page);
+        try
+        {
+            var page = await context.NewPageAsync();
 
-        await testAction(page, checkoutPage);
+            var checkoutPage = new CheckoutPage(page);
+
+            await testAction(page, checkoutPage);
+        }
+        catch (Exception ex)
+        {
+            testException = ex;
+            throw;
+        }
+        finally
+        {
+            if (tracePath is not null)
+            {
+                try
+                {
+                    await context.Tracing.StopAsync(new()
+                    {
+                        Path = tracePath
+                    });
+
+                    Console.WriteLine($"Playwright trace saved: {tracePath}");
+                }
+                catch (Exception ex) when (testException is not null)
+                {
+                    Console.Error.WriteLine($"Could not save Playwright trace: {ex.Message}");
+                }
+            }
+        }
     }
 
     private static void ConfigureFailureScenario(CheckoutUiMockEnvironment environment, string scenario)
