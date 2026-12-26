@@ -1,0 +1,250 @@
+{
+  "info": {
+    "name": "Checkout - External APIs - Insufficient Stock",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Inventory API",
+      "item": [
+        {
+          "name": "Get Inventory - 1001",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{inventoryBaseUrl}}/api/inventory/1001",
+              "host": [
+                "{{inventoryBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inventory",
+                "1001"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "InsufficientStock",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{inventoryBaseUrl}}/api/inventory/1001",
+                  "host": [
+                    "{{inventoryBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "1001"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\r\n    \"productId\": 1001,\r\n    \"availableQuantity\": 0\r\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Inventory - 1002",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{inventoryBaseUrl}}/api/inventory/1002",
+              "host": [
+                "{{inventoryBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inventory",
+                "1002"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "InsufficientStock1002",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{inventoryBaseUrl}}/api/inventory/1002",
+                  "host": [
+                    "{{inventoryBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "1002"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\r\n    \"productId\": 1002,\r\n    \"availableQuantity\": 0\r\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Inventory - 1003",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{inventoryBaseUrl}}/api/inventory/1003",
+              "host": [
+                "{{inventoryBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inventory",
+                "1003"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "InsufficientStock1003",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{inventoryBaseUrl}}/api/inventory/1003",
+                  "host": [
+                    "{{inventoryBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "1003"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\r\n    \"productId\": 1003,\r\n    \"availableQuantity\": 0\r\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Payment API",
+      "item": [
+        {
+          "name": "Process Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"amount\": 898.20,\r\n    \"currency\": \"DKK\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{paymentBaseUrl}}/api/payments",
+              "host": [
+                "{{paymentBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "PaymentApproved",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"amount\": 898.20,\r\n    \"currency\": \"DKK\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{paymentBaseUrl}}/api/payments",
+                  "host": [
+                    "{{paymentBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "payments"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\r\n    \"approved\": true,\r\n    \"transactionId\": \"TX-12345\"\r\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "inventoryBaseUrl",
+      "value": ""
+    },
+    {
+      "key": "paymentBaseUrl",
+      "value": ""
+    }
+  ]
+}

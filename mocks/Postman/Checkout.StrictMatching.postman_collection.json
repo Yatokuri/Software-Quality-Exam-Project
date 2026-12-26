@@ -1,0 +1,637 @@
+{
+  "info": {
+    "name": "Checkout - External APIs - Strict Matching",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Inventory API",
+      "item": [
+        {
+          "name": "Get Inventory - 1001",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{inventoryBaseUrl}}/api/inventory/1001",
+              "host": [
+                "{{inventoryBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inventory",
+                "1001"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "InventorySuccess",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{inventoryBaseUrl}}/api/inventory/1001",
+                  "host": [
+                    "{{inventoryBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "1001"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\r\n    \"productId\": 1001,\r\n    \"availableQuantity\": 10\r\n}"
+            },
+            {
+              "name": "InsufficientStock",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{inventoryBaseUrl}}/api/inventory/1001",
+                  "host": [
+                    "{{inventoryBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "1001"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\r\n    \"productId\": 1001,\r\n    \"availableQuantity\": 0\r\n}"
+            },
+            {
+              "name": "InventoryFailure",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{inventoryBaseUrl}}/api/inventory/1001",
+                  "host": [
+                    "{{inventoryBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "1001"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "text/plain"
+                }
+              ],
+              "cookie": [],
+              "body": "Internal Server Error"
+            },
+            {
+              "name": "InvalidInventoryResponse",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{inventoryBaseUrl}}/api/inventory/1001",
+                  "host": [
+                    "{{inventoryBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "1001"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{ invalid json }"
+            }
+          ]
+        },
+        {
+          "name": "Get Inventory - 1002",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{inventoryBaseUrl}}/api/inventory/1002",
+              "host": [
+                "{{inventoryBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inventory",
+                "1002"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "InventorySuccess1002",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{inventoryBaseUrl}}/api/inventory/1002",
+                  "host": [
+                    "{{inventoryBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "1002"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\r\n    \"productId\": 1002,\r\n    \"availableQuantity\": 10\r\n}"
+            },
+            {
+              "name": "InsufficientStock1002",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{inventoryBaseUrl}}/api/inventory/1002",
+                  "host": [
+                    "{{inventoryBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "1002"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\r\n    \"productId\": 1002,\r\n    \"availableQuantity\": 0\r\n}"
+            },
+            {
+              "name": "InventoryFailure1002",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{inventoryBaseUrl}}/api/inventory/1002",
+                  "host": [
+                    "{{inventoryBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "1002"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "text/plain"
+                }
+              ],
+              "cookie": [],
+              "body": "Internal Server Error"
+            },
+            {
+              "name": "InvalidInventoryResponse1002",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{inventoryBaseUrl}}/api/inventory/1002",
+                  "host": [
+                    "{{inventoryBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "1002"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{ invalid json }"
+            }
+          ]
+        },
+        {
+          "name": "Get Inventory - 1003",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{inventoryBaseUrl}}/api/inventory/1003",
+              "host": [
+                "{{inventoryBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inventory",
+                "1003"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "InventorySuccess1003",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{inventoryBaseUrl}}/api/inventory/1003",
+                  "host": [
+                    "{{inventoryBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "1003"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\r\n    \"productId\": 1003,\r\n    \"availableQuantity\": 10\r\n}"
+            },
+            {
+              "name": "InsufficientStock1003",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{inventoryBaseUrl}}/api/inventory/1003",
+                  "host": [
+                    "{{inventoryBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "1003"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\r\n    \"productId\": 1003,\r\n    \"availableQuantity\": 0\r\n}"
+            },
+            {
+              "name": "InventoryFailure1003",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{inventoryBaseUrl}}/api/inventory/1003",
+                  "host": [
+                    "{{inventoryBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "1003"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "text/plain"
+                }
+              ],
+              "cookie": [],
+              "body": "Internal Server Error"
+            },
+            {
+              "name": "InvalidInventoryResponse1003",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{inventoryBaseUrl}}/api/inventory/1003",
+                  "host": [
+                    "{{inventoryBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "1003"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{ invalid json }"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Payment API",
+      "item": [
+        {
+          "name": "Process Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"amount\": 898.20,\r\n    \"currency\": \"DKK\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{paymentBaseUrl}}/api/payments",
+              "host": [
+                "{{paymentBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "PaymentApproved",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"amount\": 898.20,\r\n    \"currency\": \"DKK\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{paymentBaseUrl}}/api/payments",
+                  "host": [
+                    "{{paymentBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "payments"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\r\n    \"approved\": true,\r\n    \"transactionId\": \"TX-12345\"\r\n}"
+            },
+            {
+              "name": "PaymentDeclined",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"amount\": 200.00,\r\n    \"currency\": \"DKK\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{paymentBaseUrl}}/api/payments",
+                  "host": [
+                    "{{paymentBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "payments"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\r\n    \"approved\": false\r\n}"
+            },
+            {
+              "name": "PaymentFailure",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"amount\": 300.00,\r\n    \"currency\": \"DKK\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{paymentBaseUrl}}/api/payments",
+                  "host": [
+                    "{{paymentBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "payments"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "text/plain"
+                }
+              ],
+              "cookie": [],
+              "body": "Internal Server Error"
+            },
+            {
+              "name": "InvalidPaymentResponse",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"amount\": 400.00,\r\n    \"currency\": \"DKK\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{paymentBaseUrl}}/api/payments",
+                  "host": [
+                    "{{paymentBaseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "payments"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{ invalid json }"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "inventoryBaseUrl",
+      "value": ""
+    },
+    {
+      "key": "paymentBaseUrl",
+      "value": ""
+    }
+  ]
+}
