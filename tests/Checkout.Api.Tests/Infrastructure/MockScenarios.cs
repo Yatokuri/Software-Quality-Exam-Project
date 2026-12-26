@@ -66,4 +66,54 @@ public static class MockScenarios
                     transactionId = (string?)null
                 }));
     }
+
+    public static void ConfigureInventoryResponse(WireMockServer server, int statusCode, string responseBody, int delayMilliseconds = 0)
+    {
+        var response = Response.Create()
+            .WithStatusCode(statusCode)
+            .WithHeader("Content-Type", "application/json")
+            .WithBody(responseBody);
+
+        if (delayMilliseconds > 0)
+        {
+            response = response.WithDelay(delayMilliseconds);
+        }
+
+        server
+            .Given(Request.Create()
+                .WithPath("/api/inventory/1001")
+                .UsingGet())
+            .RespondWith(response);
+    }
+
+    public static void ConfigurePaymentResponse(
+        WireMockServer server,
+        decimal expectedAmount,
+        int statusCode,
+        string responseBody,
+        int delayMilliseconds = 0)
+    {
+        var expectedBody = JsonSerializer.Serialize(new
+        {
+            amount = expectedAmount,
+            currency = "DKK"
+        });
+
+        var response = Response.Create()
+            .WithStatusCode(statusCode)
+            .WithHeader("Content-Type", "application/json")
+            .WithBody(responseBody);
+
+        if (delayMilliseconds > 0)
+        {
+            response = response.WithDelay(delayMilliseconds);
+        }
+
+        server
+            .Given(Request.Create()
+                .WithPath("/api/payments")
+                .UsingPost()
+                .WithBody(new JsonMatcher(expectedBody)))
+            .RespondWith(response);
+    }
 }
