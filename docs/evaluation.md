@@ -48,6 +48,8 @@ Five measured runs were performed per framework following initial verification r
 
 Wall-clock execution time included browser initialization, test execution, test-runner overhead and reporting.
 
+Both frameworks were configured to use Google Chrome in headless mode. Playwright used the Chrome browser channel rather than its bundled Chromium browser.
+
 ### Execution time results
 
 | Run | Playwright | Selenium |
