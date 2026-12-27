@@ -21,6 +21,16 @@ Both approaches enabled controlled responses from the simulated inventory and pa
 
 The experiments demonstrated the importance of configuring request matching correctly. Without sufficiently strict matching, a mock server may return a response that does not represent the intended behavior of the external service.
 
+### Postman application integration
+
+The Checkout application was configured to communicate with Postman-hosted inventory and payment mock servers using externalized configuration.
+
+Successful checkout scenarios with and without discounts, maximum quantity validation, invalid quantity rejection and insufficient inventory were manually tested through the React user interface.
+
+The Postman mock call logs were inspected to verify outgoing payment amounts and whether the Payment API was contacted.
+
+Further details are documented in [HTTP API Mocking Evaluation](http-mocking-evaluation.md).
+
 ### WireMock.Net
 
 WireMock.Net was used to programmatically configure external API behavior within automated tests. This included successful responses, insufficient inventory, declined payments, HTTP errors, delayed responses and malformed responses.
@@ -46,7 +56,7 @@ Both frameworks executed the same scenarios against the same application and Wir
 
 Five measured runs were performed per framework following initial verification runs. The tests were executed sequentially in headless mode, without compilation, tracing or demonstration delays. The execution order alternated between frameworks.
 
-Wall-clock execution time included browser initialization, test execution, test-runner overhead and reporting.
+Wall-clock execution time included test environment setup and teardown, browser initialization, test execution, test-runner overhead and reporting. The measurements therefore represent the total execution time of the selected automated tests rather than isolated browser automation performance.
 
 Both frameworks were configured to use Google Chrome in headless mode. Playwright used the Chrome browser channel rather than its bundled Chromium browser.
 
@@ -83,6 +93,8 @@ The experiment was conducted using one application, four representative scenario
 The inventory timeout scenario contains an intentional delay, which influences the overall execution times.
 
 The results do not establish that Playwright is universally faster or more reliable than Selenium. Browser versions, framework configuration, application complexity and hardware may influence the results.
+
+The experiment measures automated test execution time rather than the runtime performance, scalability or load-handling capabilities of the Checkout application.
 
 ### Conclusion
 

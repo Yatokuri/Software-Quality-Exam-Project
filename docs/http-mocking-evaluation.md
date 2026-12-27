@@ -29,24 +29,6 @@ The experiments also demonstrated that differences in JSON property ordering and
 
 When strict request body matching was disabled, Postman returned an unintended saved response example. This highlights the importance of explicit mock configuration when designing deterministic and repeatable automated tests.
 
-## Preliminary Tool Comparison
-
-WireMock.Net provides programmatic configuration, local hosting, request verification and direct control over mock server state.
-
-Postman provides declarative configuration through saved request and response examples, hosted mock endpoints and a graphical interface for inspecting HTTP interactions.
-
-Both tools support simulation of successful responses, business failures, HTTP errors, malformed responses and delayed responses.
-
-Further evaluation will investigate application integration and suitability for automated end-to-end testing.
-
-## Limitations
-
-The experiments use a small demonstration application with simulated external services. They do not establish compatibility with actual production inventory or payment providers.
-
-The Postman experiments are limited to collection-based mock servers.
-
-The experiments have been performed manually. Automated regression testing will be implemented in a later stage.
-
 ## Application Integration
 
 The Checkout application uses dependency injection and typed HTTP clients with configurable base URLs for its external Inventory and Payment APIs.
@@ -67,12 +49,49 @@ Separate Postman collections were used to provide deterministic responses withou
 
 This demonstrates how design for testability and externalized configuration allow external dependencies to be substituted without changing application business logic.
 
+## Tool Comparison
+
+WireMock.Net provides programmatic configuration, local hosting, request verification and direct control over mock server state.
+
+Postman provides declarative configuration through saved request and response examples, hosted mock endpoints and a graphical interface for inspecting HTTP interactions.
+
+Both tools support simulation of successful responses, business failures, HTTP errors, malformed responses and delayed responses.
+
+| Criterion | Postman | WireMock.Net |
+|---|---|---|
+| Configuration | Declarative, collection-based | Programmatic, C# |
+| Hosting | Postman-hosted mock servers | Locally hosted mock servers |
+| Request matching | Saved examples and configurable matching | Programmatic request matchers |
+| Request verification | Mock call logs | Programmatic request journal |
+| Scenario management | Saved examples and separate collections | Test-specific mock mappings |
+| Test isolation | Requires management of shared mock configuration | Programmatically managed mock environments |
+| Dependencies | Network access to hosted mock endpoints | Local execution |
+| Primary use in this project | Manual exploration and application integration | Automated regression testing |
+
+Both tools successfully simulated external HTTP dependencies in the Checkout application.
+
+WireMock.Net was selected for the automated test suites because its configuration, lifecycle and request verification could be integrated directly into the C# test code.
+
 ## Implications for Automated Testing
 
 Both WireMock.Net and Postman can be used to simulate external HTTP dependencies during UI-driven testing.
 
-However, WireMock.Net provides direct programmatic control over mock configuration, request verification and server state. This makes it a suitable candidate for integration into an automated xUnit and Selenium test suite.
+WireMock.Net was selected for the automated xUnit API integration tests and the Playwright and Selenium end-to-end test suites.
 
-Postman provides an accessible declarative approach, but our collection-based implementation requires additional configuration to switch between deterministic application-level scenarios.
+Its programmatic configuration allows individual tests to control external API behavior, verify outgoing requests and isolate scenarios without requiring manual changes to a shared mock configuration.
 
-An important limitation of both approaches is that testing against mocked external services does not verify compatibility with the actual external service implementations.
+Postman provided an accessible declarative approach for exploring request matching and manually testing application integration. However, the investigated collection-based implementation required additional configuration to switch between deterministic application-level scenarios.
+
+The investigation demonstrates that HTTP API mocking can support repeatable automated testing and enable controlled testing of external service failures that would otherwise be difficult to reproduce.
+
+## Limitations
+
+The investigation uses a small demonstration application with simulated external services. It does not establish compatibility with actual production inventory or payment providers.
+
+The Postman investigation was limited to collection-based mock servers and manual experiments.
+
+Although Postman supports automated testing, automation of Postman-based scenarios was not investigated in this project.
+
+WireMock.Net was used for the automated API integration and end-to-end test suites.
+
+The observed differences are specific to the investigated configuration and workflow. They do not establish that one mocking tool is universally superior to the other.

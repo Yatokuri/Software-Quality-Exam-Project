@@ -2,15 +2,19 @@
 
 ## 1. Purpose and scope
 
-The Checkout application is a small system developed for investigating HTTP API mocking and automated end-to-end testing through a web user interface. This document derives planned tests from the functional and technical requirements in [Requirements.md](Requirements.md).
+The Checkout application is a small system developed for investigating HTTP API mocking and automated end-to-end testing through a web user interface. This document derives test cases from the functional and technical requirements in [Requirements.md](Requirements.md).
 
-The system under test consists of the real React frontend and ASP.NET Core Web API. Inventory and payment are external HTTP dependencies replaced by controlled mock servers. WireMock.Net and Postman mock servers are investigated as alternatives for simulating HTTP dependencies. WireMock.Net is the proposed default for automated tests because test setup, teardown and request verification can be performed programmatically.
+The system under test consists of the real React frontend and ASP.NET Core Web API. Inventory and payment are external HTTP dependencies replaced by controlled mock servers.
 
-The proposed browser automation tools are Playwright and Selenium. Selenium is covered in the course; Playwright provides an additional technology to investigate. The plan uses Playwright for the broader UI suite and Selenium for a smaller, identical subset of scenarios to make the comparison manageable.
+WireMock.Net and Postman mock servers were investigated as alternatives for simulating HTTP dependencies. WireMock.Net was selected for automated testing because test setup, teardown and request verification can be performed programmatically.
 
-The tests are designed from the requirements (specification-based techniques), with a review of the implementation to check feasibility and select suitable test data. API and UI behavior are asserted externally. Request journal verification also observes interactions with the dependencies.
+Playwright and Selenium were used for browser automation. Selenium is covered in the course, while Playwright provides an additional technology to investigate. Playwright was used for the broader UI test suite, while Selenium was used for a smaller, equivalent subset of scenarios.
 
-**Status:** Planned, not yet automated or executed as part of this test suite. Earlier manual and mock-server experiments are separate evidence. Update execution results after implementing and running the tests. Do not equate this document with measured test coverage.
+The tests are designed from the requirements (specification-based techniques), with a review of the implementation to check feasibility and select suitable test data. API and UI behavior are asserted externally. Request journal verification also observes interactions with external dependencies.
+
+**Status:** Implemented and executed. The completed automated test suites contain 54 test cases. Execution results are summarized in section 11. Manual HTTP mock experiments provide separate supporting evidence.
+
+The test design and execution results do not represent measured code or branch coverage.
 
 ### Delimitation
 
@@ -22,13 +26,15 @@ These are controlled integration/API tests and UI-driven end-to-end tests of the
 |---|---|
 | Frontend | http://localhost:5173 |
 | Checkout API | http://localhost:5000 |
-| Inventory mock | http://localhost:9091 |
-| Payment mock | http://localhost:9092 |
-| API automation | xUnit and WireMock.Net (planned) |
-| Focused service test | xUnit and Moq (planned) |
-| UI automation | Playwright and Selenium (planned) |
+| Manual inventory mock | http://localhost:9091 |
+| Manual payment mock | http://localhost:9092 |
+| Automated HTTP mocks | WireMock.Net |
+| API integration testing | xUnit, WebApplicationFactory and WireMock.Net |
+| Focused service testing | xUnit and Moq |
+| UI automation | Playwright and Selenium |
+| Manual HTTP mock investigation | Postman and WireMock.Net |
 
-Use the actual configured addresses if they differ. The configured timeout is currently three seconds per external HTTP client. A five-second mock delay is used to cause a timeout without depending on real service latency.
+The fixed mock server addresses apply to the standalone manual testing environment. Automated tests manage their mock environments programmatically, with dynamically allocated ports where applicable.
 
 | Product ID | Product | Unit price (DKK) |
 |---|---|---:|
@@ -49,7 +55,7 @@ Default checkout input unless a test specifies otherwise:
 
 ### Test isolation and assertions
 
-1. Reset both mock servers' mappings and request journals before each case. Configure precisely the responses required for that case; do not stack conflicting mappings.
+1. Use fresh mock server instances or reset existing mock server mappings and request journals before each case. Configure precisely the responses required for that case; do not stack conflicting mappings.
 2. Start the real application with external API addresses pointing to the appropriate mock servers. Keep real external services out of tests.
 3. Execute the test and assert the specified outcome, not merely that the call completed.
 4. Where applicable, verify the number of outgoing inventory and payment calls, the inventory product ID, and the payment request body (expected amount and DKK).
@@ -207,7 +213,7 @@ Notice that HTTP 200 from the payment provider is not necessarily a successful c
 
 ### 6.5 Syntactically valid but invalid responses
 
-These are proposed additional mock responses beyond the basic scenarios already configured. Reset the mock server before registering each mapping.
+These test cases investigate syntactically valid JSON responses that violate the expected external API response contract or semantic constraints.
 
 | ID | Mock response | Expected HTTP status | Expected error code | I/P | Requirement |
 |---|---|---:|---|---|---|
@@ -227,7 +233,9 @@ The current catalogue contains only whole-DKK prices. Applying SAVE10 to these p
 |---|---|---|---|
 | UNIT-R01 | Fresh ProductService fixture with product price 199.85, quantity 1, SAVE10, sufficient inventory and approved payment | Unrounded value 179.865; final price 179.87; payment amount 179.87 DKK | FR05, FR08, FR11 |
 
-Use a fresh instance of the product catalogue in the test fixture, and substitute the inventory and payment interfaces with Moq. Configure a test-only price on the isolated product instance (or introduce a small catalogue test seam if necessary). Verify the payment amount as well as the returned total. Do not change the production catalogue or existing mock examples simply for this test.
+The focused rounding test uses an isolated product catalogue with a test-specific product price. The inventory and payment interfaces are substituted using Moq.
+
+The test verifies both the returned final price and the amount submitted to the payment dependency without modifying the production product catalogue.
 
 This midpoint is useful because rounding to nearest even would produce 179.86 instead, making the test sensitive to the required rounding strategy.
 
@@ -255,7 +263,15 @@ For invalid inputs, assert the user-visible validation and no successful order. 
 
 ### Browser framework comparison
 
-Implement UI-01, UI-07, UI-08 and UI-10 in both Playwright and Selenium. They cover successful checkout, business-rule failure before payment, business-rule failure at payment, and asynchronous technical failure. Other planned UI cases can be implemented in Playwright alone.
+UI-01, UI-07, UI-08 and UI-10 were implemented in both Playwright and Selenium.
+
+They cover successful checkout, business-rule failure before payment, business-rule failure at payment, and asynchronous technical failure.
+
+The complete Playwright suite contains 13 test cases, while the Selenium suite contains four comparable test cases.
+
+Both frameworks were evaluated using the same application, mock scenarios, test inputs and Google Chrome browser in headless mode.
+
+The experimental method, measured execution times and qualitative findings are documented in [Evaluation](evaluation.md).
 
 Keep the application, mock behavior, test inputs, browser engine/version where feasible, and expected assertions equivalent. Record runtime versions, browser mode (headless/headed) and test environment. Compare:
 
@@ -283,14 +299,17 @@ The earlier manual WireMock and Postman exercises provide a separate investigati
 | MOCK-07 | Reordered JSON properties | Record whether structurally equivalent objects match |
 | MOCK-08 | Error and delayed responses | Demonstrate controlled failure and timeout behavior |
 | MOCK-09 | Request verification | Verify calls and absence of payment after validation/inventory failure |
+| MOCK-10 | Request containing configured declined-payment amount | Configured payment-declined response returned |
 
 Postman observations reported during manual testing: correct request 200 Approved; incorrect amount, incorrect currency and missing currency each 404 Not Found; matching disabled 200 Invalid Json; amount 200.00 matched a configured Declined example; reordered properties and equivalent numeric formatting each returned 200 Approved. These observations refer to that mock configuration, not universal Postman semantics. A 404 from an unmatched external mock is different from the application's PRODUCT_NOT_FOUND result.
 
 The strict mock investigation tests mock behavior, whereas the application's API/UI tests check checkout behavior. Both support the synopsis but answer different questions.
 
+The Postman request matching experiments and application integration results are documented in [HTTP API Mocking Evaluation](http-mocking-evaluation.md).
+
 ## 10. Requirements traceability
 
-| Requirement | Planned evidence |
+| Requirement | Designed test evidence |
 |---|---|
 | FR01 | API-P02–P03, UI-02 |
 | FR02 | API-Q01–Q11, UI-05–UI-06 |
@@ -316,27 +335,73 @@ The strict mock investigation tests mock behavior, whereas the application's API
 | TR03 | DI registration and interface code review; isolated UNIT-R01 |
 | TR04 | Review controller, CheckoutService and HTTP clients for responsibility separation |
 | TR05 | Application-controlled failure assertions in sections 6.1, 6.2, 6.3, 6.4 and 6.5; framework-level errors documented separately |
-| TR06 | Successful execution of automated API and UI suites once implemented |
+| TR06 | Successful execution of the automated API integration and UI test suites |
 
-The traceability table represents planned requirements coverage, not measured code or branch coverage. TR03 and TR04 are architectural properties best assessed by code review rather than inferred from a passing UI test.
+The traceability table documents the relationship between functional and technical requirements and the test cases derived during test design.
 
-## 11. Implementation and execution plan
+Test case identifiers are documentation references and are not necessarily embedded in the automated test source code. The implemented tests use descriptive method names and parameterized test data.
 
-1. Create an xUnit API test project and reusable WireMock fixture (configuration, resets, request assertions).
-2. Implement core quantity, discount, stock and decision-table cases using parameterized tests where useful.
-3. Implement external failure and invalid-response tests and the focused rounding test.
-4. Implement the Playwright UI suite using Page Objects and isolated browser sessions.
-5. Implement the four comparable Selenium scenarios.
-6. Run the suites, record actual results and investigate failures. Use the earlier manual mock experiments as separate evidence in the synopsis.
-7. Summarize findings and limitations; do not invent performance measurements or execution results.
+The table represents requirements-based test design rather than an automated mapping between requirements and test methods or measured code coverage.
 
-Example execution record (complete when tests are run):
+TR03 and TR04 are architectural properties best assessed through code review rather than inferred solely from passing automated tests.
 
-| Test ID | Tool/version | Actual result | Pass/fail | Evidence or notes |
-|---|---|---|---|---|
-| API-Q04 | Pending | Not run | Pending | |
-| UI-01 | Pending | Not run | Pending | |
-| UI-01 | Selenium, version pending | Not run | Pending | |
+## 11. Implementation and execution results
+
+### Implementation
+
+The automated test suites were implemented using xUnit, WebApplicationFactory, Moq, WireMock.Net, Playwright and Selenium.
+
+The test cases were derived from the functional requirements using equivalence class testing, boundary value testing and decision table-based testing.
+
+Reusable HTTP mock scenarios and Page Objects were introduced to reduce duplication and separate test scenarios from technical test infrastructure.
+
+### Execution results
+
+| Test suite | Test cases | Passed | Failed |
+|---|---:|---:|---:|
+| Focused service unit test | 1 | 1 | 0 |
+| API integration tests | 36 | 36 | 0 |
+| Playwright E2E tests | 13 | 13 | 0 |
+| Selenium E2E tests | 4 | 4 | 0 |
+| Total | 54 | 54 | 0 |
+
+All 54 automated test cases passed during project development and verification.
+
+Some test case IDs represent multiple parameterized inputs, and the four Selenium scenarios repeat selected Playwright scenarios for comparison purposes.
+
+### Browser framework comparison
+
+Four equivalent scenarios were selected for the comparison between Playwright and Selenium:
+
+- UI-01: Successful checkout.
+- UI-07: Insufficient stock.
+- UI-08: Declined payment.
+- UI-10: Inventory API timeout.
+
+Five measured runs were conducted for each framework, resulting in 20 successful measured test executions per framework.
+
+| Framework | Mean execution time |
+|---|---:|
+| Playwright | 8.42 seconds |
+| Selenium | 12.35 seconds |
+
+The detailed experimental method, results and limitations are documented in [Evaluation](evaluation.md).
+
+### Manual HTTP mock investigation
+
+The manual Postman experiments and application integration tests were conducted separately from the automated test suites.
+
+These investigated request body matching, response selection, external service substitution and outgoing request verification.
+
+The results are documented in [HTTP API Mocking Evaluation](http-mocking-evaluation.md).
+
+### Interpretation
+
+The execution results demonstrate that the automated test suites successfully verified the selected functional behaviors under the configured test conditions.
+
+Passing all implemented tests does not establish that the application is defect-free or that all possible execution paths have been tested.
+
+No formal statement, branch or mutation coverage measurements were conducted as part of this investigation.
 
 ## 12. Connection to the curriculum
 
