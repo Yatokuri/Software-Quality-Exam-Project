@@ -34,7 +34,11 @@ These are controlled integration/API tests and UI-driven end-to-end tests of the
 | UI automation | Playwright and Selenium |
 | Manual HTTP mock investigation | Postman and WireMock.Net |
 
-The fixed mock server addresses apply to the standalone manual testing environment. Automated tests manage their mock environments programmatically, with dynamically allocated ports where applicable.
+The standalone mock application and automated browser tests use fixed mock server ports 9091 and 9092.
+
+The automated API integration tests use dynamically allocated mock server ports, with the backend configuration overridden through WebApplicationFactory.
+
+The Playwright and Selenium test suites must be executed separately because they use the same fixed mock server ports.
 
 | Product ID | Product | Unit price (DKK) |
 |---|---|---:|
@@ -334,7 +338,7 @@ The Postman request matching experiments and application integration results are
 | TR02 | Configuration review and timeout experiment; optionally repeat with an alternate positive configured timeout |
 | TR03 | DI registration and interface code review; isolated UNIT-R01 |
 | TR04 | Review controller, CheckoutService and HTTP clients for responsibility separation |
-| TR05 | Application-controlled failure assertions in sections 6.1, 6.2, 6.3, 6.4 and 6.5; framework-level errors documented separately |
+| TR05 | Application-controlled checkout error responses shall contain stable, machine-readable error codes. |
 | TR06 | Successful execution of the automated API integration and UI test suites |
 
 The traceability table documents the relationship between functional and technical requirements and the test cases derived during test design.

@@ -136,8 +136,12 @@ public class CheckoutExternalApiTests
 
         // Assert
         await AssertFailedCheckoutAsync(response, expectedStatus, expectedErrorCode);
-
         await AssertSingleRequestAsync(environment.InventoryServer);
+
+        if (delayMilliseconds == 0)
+        {
+            AssertMockResponseStatus(environment.InventoryServer, externalStatusCode);
+        }
 
         Assert.Empty(environment.PaymentServer.LogEntries);
     }
@@ -183,6 +187,11 @@ public class CheckoutExternalApiTests
         Assert.Single(environment.InventoryServer.LogEntries);
 
         await AssertSingleRequestAsync(environment.PaymentServer);
+
+        if (delayMilliseconds == 0)
+        {
+            AssertMockResponseStatus(environment.PaymentServer, externalStatusCode);
+        }
     }
 
     private static async Task AssertFailedCheckoutAsync(HttpResponseMessage response, HttpStatusCode expectedStatus, string expectedErrorCode)
@@ -208,5 +217,13 @@ public class CheckoutExternalApiTests
         }
 
         Assert.Single(server.LogEntries);
+    }
+
+    private static void AssertMockResponseStatus(WireMockServer server, int expectedStatusCode)
+    {
+        var entry = Assert.Single(server.LogEntries);
+
+        Assert.NotNull(entry.ResponseMessage);
+        Assert.Equal(expectedStatusCode, Convert.ToInt32(entry.ResponseMessage.StatusCode));
     }
 }

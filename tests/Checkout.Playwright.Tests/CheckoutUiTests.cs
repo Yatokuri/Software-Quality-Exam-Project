@@ -202,6 +202,14 @@ public class CheckoutUiTests
 
             await AssertSingleRequestAsync(environment.InventoryServer);
 
+            if (scenario == "inventory-http-error")
+            {
+                var entry = Assert.Single(environment.InventoryServer.LogEntries);
+
+                Assert.NotNull(entry.ResponseMessage);
+                Assert.Equal( 500, Convert.ToInt32(entry.ResponseMessage.StatusCode));
+            }
+
             Assert.Equal(expectedPaymentRequests, environment.PaymentServer.LogEntries.Count());
         }, testName);
     }
